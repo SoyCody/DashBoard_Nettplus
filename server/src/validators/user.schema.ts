@@ -5,6 +5,7 @@ const permissionSchema = z.object({
   modulo: z.enum([
     'dashboard',
     'importar',
+    'validacion',
     'historial',
     'resumen_diario',
     'reportes_mensual',

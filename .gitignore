@@ -32,6 +32,7 @@ coverage/
 # Archivos subidos / generados en tiempo de ejecución
 uploads/
 tmp/
+server/storage/backups/
 
 # Editor / SO
 .vscode/*

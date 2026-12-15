@@ -26,4 +26,5 @@ export const shiftSchema = z.object({
 export const parametersSchema = z.object({
   tolerancia_atraso_minutos: z.number().int().min(0).max(240),
   inactividad_sesion_minutos: z.number().int().min(1).max(1440),
+  sede_nombre: z.string().trim().min(1).max(100),
 });

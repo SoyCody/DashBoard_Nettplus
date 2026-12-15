@@ -10,16 +10,9 @@ import { ImportPage } from '../features/import/ImportPage';
 import { HistoryPage } from '../features/history/HistoryPage';
 import { DailySummaryPage } from '../features/daily-summary/DailySummaryPage';
 import { ValidationPage } from '../features/validation/ValidationPage';
-
-function PlaceholderPage({ title, description }: { title: string; description: string }) {
-  return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8">
-      <p className="text-sm uppercase tracking-[0.22em] text-nettplus-blue">Módulo</p>
-      <h2 className="mt-3 text-2xl font-semibold text-slate-900">{title}</h2>
-      <p className="mt-2 max-w-2xl text-slate-600">{description}</p>
-    </div>
-  );
-}
+import { MonthlyReportsPage } from '../features/monthly-reports/MonthlyReportsPage';
+import { AuditPage } from '../features/audit/AuditPage';
+import { BackupsPage } from '../features/backups/BackupsPage';
 
 function ProtectedShell() {
   const { user, logout } = useAuth();
@@ -71,11 +64,11 @@ function AppRoutes() {
             <Route path="/validacion" element={<RequireRole allowed={['asistente_rrhh', 'administrador']}><ValidationPage /></RequireRole>} />
             <Route path="/historial"  element={<RequireRole allowed={['asistente_rrhh', 'jefe_rrhh', 'administrador']}><HistoryPage /></RequireRole>} />
             <Route path="/resumen-diario" element={<RequireRole allowed={['asistente_rrhh', 'jefe_rrhh', 'administrador']}><DailySummaryPage /></RequireRole>} />
-            <Route path="/reportes/mensual" element={<RequireRole allowed={['asistente_rrhh', 'jefe_rrhh', 'administrador']}><PlaceholderPage title="Reportes mensuales" description="Reporte consolidado con exportación Excel/PDF. Se implementará en la Fase 11." /></RequireRole>} />
+            <Route path="/reportes/mensual" element={<RequireRole allowed={['asistente_rrhh', 'jefe_rrhh', 'administrador']}><MonthlyReportsPage /></RequireRole>} />
             <Route path="/usuarios" element={<RequireRole allowed={['administrador']}><UsersPage /></RequireRole>} />
             <Route path="/parametros" element={<RequireRole allowed={['administrador']}><SettingsPage /></RequireRole>} />
-            <Route path="/auditoria" element={<RequireRole allowed={['administrador']}><PlaceholderPage title="Auditoría" description="Registro de accesos y cambios seguros. Fase 12." /></RequireRole>} />
-            <Route path="/respaldos" element={<RequireRole allowed={['administrador']}><PlaceholderPage title="Respaldos" description="Copia automática diaria y catálogo de respaldos. Fase 12." /></RequireRole>} />
+            <Route path="/auditoria" element={<RequireRole allowed={['administrador']}><AuditPage /></RequireRole>} />
+            <Route path="/respaldos" element={<RequireRole allowed={['administrador']}><BackupsPage /></RequireRole>} />
           </Route>
         </Route>
       </Routes>

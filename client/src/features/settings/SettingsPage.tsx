@@ -30,6 +30,7 @@ type ShiftForm = Omit<Shift, 'id'>;
 type ParametersForm = {
   tolerancia_atraso_minutos: string;
   inactividad_sesion_minutos: string;
+  sede_nombre: string;
 };
 type Tab = 'colaboradores' | 'turnos' | 'tolerancias';
 type CollaboratorPagination = { page: number; pageSize: number; total: number; totalPages: number };
@@ -64,6 +65,7 @@ export function SettingsPage() {
   const [parameters, setParameters] = useState<ParametersForm>({
     tolerancia_atraso_minutos: '',
     inactividad_sesion_minutos: '',
+    sede_nombre: '',
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -210,8 +212,10 @@ export function SettingsPage() {
       const payload = {
         tolerancia_atraso_minutos: Number(parameters.tolerancia_atraso_minutos),
         inactividad_sesion_minutos: Number(parameters.inactividad_sesion_minutos),
+        sede_nombre: parameters.sede_nombre,
       };
       await apiRequest('/parameters', { method: 'PUT', body: JSON.stringify(payload) });
+      window.dispatchEvent(new CustomEvent('nettplus:site-updated', { detail: parameters.sede_nombre.trim() }));
       setNotice('Parámetros guardados correctamente.');
       await loadData();
     } catch (caughtError) {
@@ -224,7 +228,7 @@ export function SettingsPage() {
   const tabs: Array<{ key: Tab; label: string }> = [
     { key: 'colaboradores', label: 'Colaboradores' },
     { key: 'turnos', label: 'Horarios y turnos' },
-    { key: 'tolerancias', label: 'Tolerancias de atraso' },
+    { key: 'tolerancias', label: 'General y tolerancias' },
   ];
 
   return (
@@ -333,10 +337,15 @@ export function SettingsPage() {
         <Card className="max-w-3xl">
           <div className="mb-6 flex items-start gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-nettplus-ice text-nettplus-blue"><Settings2 className="h-5 w-5" /></div>
-            <div><h3 className="font-semibold text-slate-800">Tolerancias y sesión</h3><p className="mt-1 text-sm text-slate-500">Estos valores se guardan en la base de datos y se aplican al iniciar o renovar una sesión.</p></div>
+            <div><h3 className="font-semibold text-slate-800">Sede, tolerancias y sesión</h3><p className="mt-1 text-sm text-slate-500">La sede se muestra en la barra superior; los demás valores se aplican a asistencia y sesiones.</p></div>
           </div>
           {loading ? <p className="py-6 text-sm text-slate-500">Cargando parámetros...</p> : (
             <form onSubmit={saveParameters} className="space-y-5">
+              <label className="block max-w-md space-y-1.5 text-sm font-medium text-slate-700">
+                Sede principal
+                <input type="text" maxLength={100} required value={parameters.sede_nombre} onChange={(event) => setParameters((current) => ({ ...current, sede_nombre: event.target.value }))} placeholder="Ej.: Loja - Matriz" className="w-full rounded-lg border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-nettplus-blue focus:ring-2 focus:ring-nettplus-blue/20" />
+                <span className="block text-xs font-normal text-slate-500">Este nombre se guarda en la configuración y aparece para todos los usuarios.</span>
+              </label>
               <label className="block max-w-md space-y-1.5 text-sm font-medium text-slate-700">
                 Tolerancia de atraso (minutos)
                 <input type="number" min={0} max={240} step={1} required value={parameters.tolerancia_atraso_minutos} onChange={(event) => setParameters((current) => ({ ...current, tolerancia_atraso_minutos: event.target.value }))} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-nettplus-blue focus:ring-2 focus:ring-nettplus-blue/20" />

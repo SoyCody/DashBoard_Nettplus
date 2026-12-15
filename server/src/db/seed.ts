@@ -232,13 +232,6 @@ async function main() {
     valorNuevo: { tipo: 'seed', usuarios: 3, colaboradores: collaboratorList.length },
   });
 
-  await db.insert(respaldos).values({
-    fechaHora: new Date(),
-    tamano: '128 MB',
-    estado: 'ok',
-    ruta: '/backups/nettplus/backup_2026_07.sql',
-  });
-
   console.log('Seed ejecutado con éxito.');
 }
 

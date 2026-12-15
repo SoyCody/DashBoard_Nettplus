@@ -4,6 +4,7 @@ import {
   createCollaborator,
   createShift,
   getParameters,
+  getSiteName,
   listCollaborators,
   listDepartments,
   listShifts,
@@ -132,6 +133,14 @@ export async function updateShiftController(req: Request, res: Response, next: N
 export async function getParametersController(_req: Request, res: Response, next: NextFunction) {
   try {
     return res.status(200).json({ parameters: await getParameters() });
+  } catch (error) {
+    return respondError(error, next, res);
+  }
+}
+
+export async function getSiteNameController(_req: Request, res: Response, next: NextFunction) {
+  try {
+    return res.status(200).json({ siteName: await getSiteName() });
   } catch (error) {
     return respondError(error, next, res);
   }

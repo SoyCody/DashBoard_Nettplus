@@ -8,6 +8,10 @@ import { usersRouter } from './routes/users.routes.js';
 import { settingsRouter } from './routes/settings.routes.js';
 import { importRouter } from './routes/import.routes.js';
 import { historyRouter } from './routes/history.routes.js';
+import { monthlyReportRouter } from './routes/monthly-report.routes.js';
+import { auditRouter } from './routes/audit.routes.js';
+import { backupRouter } from './routes/backup.routes.js';
+import { dashboardRouter } from './routes/dashboard.routes.js';
 import env from './config/env.js';
 
 export const app = express();
@@ -31,6 +35,10 @@ app.use('/api', usersRouter);
 app.use('/api', settingsRouter);
 app.use('/api', importRouter);
 app.use('/api', historyRouter);
+app.use('/api', monthlyReportRouter);
+app.use('/api', auditRouter);
+app.use('/api', backupRouter);
+app.use('/api', dashboardRouter);
 
 app.use((error: Error & { status?: number; statusCode?: number; type?: string }, _req: express.Request, res: express.Response, next: express.NextFunction) => {
   if (res.headersSent) {

@@ -277,7 +277,7 @@ export async function updateShift(id: number, input: ShiftInput, actorId: number
   }
 }
 
-const editableParameters = ['tolerancia_atraso_minutos', 'inactividad_sesion_minutos'] as const;
+const editableParameters = ['tolerancia_atraso_minutos', 'inactividad_sesion_minutos', 'sede_nombre'] as const;
 export type EditableParameter = (typeof editableParameters)[number];
 
 export async function getParameters() {
@@ -286,10 +286,15 @@ export async function getParameters() {
   return {
     tolerancia_atraso_minutos: values.get('tolerancia_atraso_minutos') ?? '',
     inactividad_sesion_minutos: values.get('inactividad_sesion_minutos') ?? '',
+    sede_nombre: values.get('sede_nombre') ?? '',
   };
 }
 
-export type ParametersInput = Record<EditableParameter, number>;
+export type ParametersInput = {
+  tolerancia_atraso_minutos: number;
+  inactividad_sesion_minutos: number;
+  sede_nombre: string;
+};
 
 export async function updateParameters(input: ParametersInput, actorId: number) {
   await ensureActor(actorId);
@@ -302,10 +307,12 @@ export async function updateParameters(input: ParametersInput, actorId: number) 
     const previous = {
       tolerancia_atraso_minutos: currentValues.get('tolerancia_atraso_minutos') ?? '',
       inactividad_sesion_minutos: currentValues.get('inactividad_sesion_minutos') ?? '',
+      sede_nombre: currentValues.get('sede_nombre') ?? '',
     };
-    const updated = {
+    const updated: Record<EditableParameter, string> = {
       tolerancia_atraso_minutos: String(input.tolerancia_atraso_minutos),
       inactividad_sesion_minutos: String(input.inactividad_sesion_minutos),
+      sede_nombre: input.sede_nombre.trim(),
     };
 
     for (const clave of editableParameters) {
@@ -315,12 +322,11 @@ export async function updateParameters(input: ParametersInput, actorId: number) 
         .onConflictDoUpdate({ target: parametros.clave, set: { valor: updated[clave] } });
     }
 
-    if (previous.tolerancia_atraso_minutos !== updated.tolerancia_atraso_minutos
-      || previous.inactividad_sesion_minutos !== updated.inactividad_sesion_minutos) {
+    if (editableParameters.some((key) => previous[key] !== updated[key])) {
       await tx.insert(auditoria).values({
         usuarioId: actorId,
-        accion: 'actualizar_parametros_asistencia',
-        detalle: 'Actualización de tolerancia de atraso o inactividad de sesión',
+        accion: 'actualizar_parametros_sistema',
+        detalle: 'Actualización de sede, tolerancia de atraso o inactividad de sesión',
         valorAnterior: previous,
         valorNuevo: updated,
       });
@@ -328,4 +334,13 @@ export async function updateParameters(input: ParametersInput, actorId: number) 
 
     return updated;
   });
+}
+
+export async function getSiteName() {
+  const [site] = await db
+    .select({ valor: parametros.valor })
+    .from(parametros)
+    .where(eq(parametros.clave, 'sede_nombre'))
+    .limit(1);
+  return site?.valor.trim() || null;
 }

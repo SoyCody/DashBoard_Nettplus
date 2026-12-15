@@ -95,6 +95,18 @@ La pantalla `/resumen-diario` consolida asistencia por fecha y departamento. Per
 
 La pantalla `/validacion` permite a Asistentes de RR.HH. y Administradores revisar registros diarios marcados para revisión. Puede corregir estado, minutos de atraso y novedad, cerrar o mantener pendiente la revisión y guardar el cambio con auditoría antes/después.
 
+## Reportes mensuales
+
+La pantalla `/reportes/mensual` consolida la asistencia diaria por colaborador para el mes y departamento elegidos. Presenta días registrados, presentes, puntualidad, atrasos, ausencias, novedades y pendientes de revisión, con exportación autenticada a Excel y PDF. La consulta requiere permiso de lectura `reportes_mensual`; las descargas requieren además el permiso de exportación.
+
+## Auditoría y respaldos
+
+La pantalla `/auditoria` permite a Administradores consultar la bitácora de solo lectura, con filtros por fechas, usuario y texto de acción/detalle, además de paginación y valores anteriores/nuevos. La API no ofrece edición ni eliminación de registros de auditoría.
+
+La pantalla `/respaldos` muestra el catálogo y permite crear o descargar respaldos PostgreSQL en formato custom de `pg_dump`. El servidor programa una copia diaria a las `02:00` en la zona `America/Guayaquil` por defecto. Se puede ajustar mediante `BACKUP_SCHEDULE_TIME` (`HH:mm`) y `BACKUP_TIME_ZONE` (zona IANA). `BACKUP_DIRECTORY` determina el directorio de almacenamiento; por defecto es `server/storage/backups`, fuera del directorio público. `PG_DUMP_PATH` acepta la ruta del ejecutable cuando `pg_dump` no está en `PATH`.
+
+Instala las herramientas cliente de PostgreSQL y asegúrate de que `pg_dump` pueda conectarse con la base configurada en `DATABASE_URL`. Los respaldos contienen datos sensibles: limita el acceso al directorio a nivel del sistema operativo y, en producción, cifra y copia los archivos a almacenamiento externo protegido. La aplicación no restaura ni elimina respaldos y no aplica una política de retención automática; controla el espacio disponible y conserva copias externas según la política operativa.
+
 ## Verificación
 
 ```powershell

@@ -3,6 +3,7 @@ import {
   createCollaboratorController,
   createShiftController,
   getParametersController,
+  getSiteNameController,
   listCollaboratorsController,
   listDepartmentsController,
   listShiftsController,
@@ -21,6 +22,7 @@ settingsRouter.use(
   authRequired,
   requireRole('administrador'),
 );
+settingsRouter.get('/site-info', authRequired, getSiteNameController);
 settingsRouter.get('/departments', requirePermission('parametros', 'ver'), listDepartmentsController);
 settingsRouter.get('/collaborators', requirePermission('parametros', 'ver'), listCollaboratorsController);
 settingsRouter.post('/collaborators', requirePermission('parametros', 'crear'), createCollaboratorController);
