@@ -4,17 +4,22 @@
 
 :root {
   --nettplus-navy: #0A2A8F;
+  --nettplus-deep: #001763;
+  --nettplus-primary: #0033D3;
   --nettplus-blue: #1F4BFF;
-  --nettplus-lime: #B4F000;
+  --nettplus-lime: #B9F612;
   --nettplus-white: #FFFFFF;
-  --nettplus-ice: #EEF2FF;
-  --nettplus-red: #DC2626;
-  --nettplus-amber: #F59E0B;
-  font-family: Inter, 'Segoe UI', sans-serif;
+  --nettplus-surface: #FAF8FF;
+  --nettplus-surface-low: #F2F3FF;
+  --nettplus-surface-container: #EAEDFF;
+  --nettplus-ink: #131B2E;
+  --nettplus-muted: #444652;
+  --nettplus-red: #BA1A1A;
+  font-family: 'Hanken Grotesk', Inter, 'Segoe UI', sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color: #0f172a;
-  background-color: #f8fafc;
+  color: var(--nettplus-ink);
+  background-color: var(--nettplus-surface);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -31,20 +36,37 @@ body,
 body {
   margin: 0;
   min-width: 1366px;
-  background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%);
-  color: #0f172a;
+  background: var(--nettplus-surface);
+  color: var(--nettplus-ink);
 }
 
 @layer components {
+  /* Tarjeta base: blanco, radio 12, sombra suave */
   .surface-card {
-    @apply rounded-xl border border-slate-200 bg-white shadow-soft;
+    @apply rounded-xl bg-white shadow-card;
   }
 
+  /* Botón principal: #0033D3, radio 8, 13px medium */
   .primary-button {
-    @apply inline-flex items-center justify-center rounded-lg bg-nettplus-blue px-4 py-2.5 text-sm font-medium text-white transition hover:bg-nettplus-navy focus:outline-none focus:ring-2 focus:ring-nettplus-blue/40;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-nettplus-primary px-5 text-body-sm font-medium text-white shadow-button transition hover:bg-nettplus-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-nettplus-blue/40 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
+  /* Botón secundario: superficie #EAEDFF, texto #001763 */
   .secondary-button {
-    @apply inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-nettplus-surface-container px-4 text-body-sm font-medium text-nettplus-deep transition hover:bg-nettplus-surface-high focus:outline-none focus-visible:ring-2 focus-visible:ring-nettplus-blue/40 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  /* Etiqueta superior (eyebrow): 11px semibold mayúsculas */
+  .eyebrow {
+    @apply text-label font-semibold uppercase;
+  }
+
+  /* Campo de formulario */
+  .field-input {
+    @apply h-9 w-full rounded-lg border border-transparent bg-nettplus-surface-low px-3 text-body text-nettplus-ink outline-none transition placeholder:text-nettplus-outline focus:border-nettplus-blue focus:bg-white focus:ring-2 focus:ring-nettplus-blue/20;
+  }
+
+  .field-label {
+    @apply text-body-sm font-semibold text-nettplus-ink;
   }
 }

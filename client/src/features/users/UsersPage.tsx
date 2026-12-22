@@ -1,4 +1,4 @@
-import { Pencil, Plus, Search, UserRound, X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Pencil, Plus, Power, Search, ShieldCheck, UserPlus, UserRound, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -228,177 +228,264 @@ export function UsersPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm uppercase tracking-[0.22em] text-nettplus-blue">Administración</p>
-          <h2 className="mt-2 text-3xl font-semibold text-slate-900">Gestión de usuarios</h2>
+    <div className="space-y-5">
+      <div className="flex items-end justify-between gap-6">
+        <div className="space-y-1">
+          <p className="eyebrow flex items-center gap-2 text-nettplus-primary">
+            Administración <span>/</span> <span className="font-medium text-nettplus-muted">Gestión de usuarios</span>
+          </p>
+          <div className="flex items-center gap-3">
+            <h2 className="text-h2 font-bold tracking-[-0.6px] text-nettplus-deep">Gestión de usuarios</h2>
+            {!loading ? (
+              <span className="rounded-full bg-nettplus-surface-high px-2.5 py-0.5 text-label font-semibold tracking-[0.44px] text-nettplus-primary">
+                {users.length} usuario(s)
+              </span>
+            ) : null}
+          </div>
         </div>
-        <Button onClick={openNewUser} icon={<Plus className="h-4 w-4" />}>Nuevo usuario</Button>
+        <Button onClick={openNewUser} icon={<Plus className="h-4 w-4" />} className="h-9 bg-nettplus-blue px-3 font-semibold">Nuevo usuario</Button>
       </div>
 
-      {error ? <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="rounded-lg bg-nettplus-red-container px-4 py-3 text-body text-nettplus-on-red-container">{error}</p>
+      ) : null}
 
-      <Card className="p-0">
-        <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-4">
-          <h3 className="font-semibold text-slate-800">Usuarios registrados</h3>
-          <label className="flex w-72 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500">
-            <Search className="h-4 w-4" />
+      <div className="surface-card space-y-3 p-3">
+        <div className="flex items-center justify-between gap-4">
+          <h3 className="px-1 text-title font-semibold text-nettplus-deep">Usuarios registrados</h3>
+          <label className="relative block w-96">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-nettplus-outline" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className="w-full bg-transparent text-slate-800 outline-none"
+              className="field-input pl-10"
               placeholder="Buscar usuario"
               aria-label="Buscar usuario"
             />
           </label>
         </div>
-        {loading ? (
-          <p className="px-5 py-8 text-center text-sm text-slate-500">Cargando usuarios...</p>
-        ) : filteredUsers.length === 0 ? (
-          <p className="px-5 py-8 text-center text-sm text-slate-500">No hay usuarios que coincidan con la búsqueda.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm text-slate-700">
-              <thead className="bg-slate-50 text-xs uppercase tracking-[0.12em] text-slate-500">
-                <tr>
-                  <th className="px-5 py-3">Usuario</th>
-                  <th className="px-5 py-3">Nombres</th>
-                  <th className="px-5 py-3">Correo</th>
-                  <th className="px-5 py-3">Rol</th>
-                  <th className="px-5 py-3">Estado</th>
-                  <th className="px-5 py-3">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pageUsers.map((user) => (
-                  <tr key={user.id} className="border-t border-slate-200 even:bg-nettplus-ice/40">
-                    <td className="px-5 py-3 font-medium text-slate-900">{user.usuario}</td>
-                    <td className="px-5 py-3">{user.nombres} {user.apellidos}</td>
-                    <td className="px-5 py-3">{user.correo}</td>
-                    <td className="px-5 py-3">{roleLabel(user.role)}</td>
-                    <td className="px-5 py-3">
-                      <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${user.estado === 'activo' ? 'bg-lime-100 text-lime-900' : 'bg-slate-100 text-slate-600'}`}>
-                        {user.estado === 'activo' ? 'Activo' : 'Inactivo'}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3">
-                      <div className="flex items-center gap-2">
-                        <button onClick={() => openEditUser(user)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-nettplus-blue hover:bg-nettplus-ice" aria-label={`Editar ${user.usuario}`}>
-                          <Pencil className="h-4 w-4" /> Editar
-                        </button>
-                        <button onClick={() => void toggleStatus(user)} className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">
-                          {user.estado === 'activo' ? 'Desactivar' : 'Activar'}
-                        </button>
-                      </div>
-                    </td>
+
+        <div className="overflow-hidden rounded-lg bg-nettplus-surface-low">
+          {loading ? (
+            <p className="px-5 py-8 text-center text-body text-nettplus-muted">Cargando usuarios...</p>
+          ) : filteredUsers.length === 0 ? (
+            <p className="px-5 py-8 text-center text-body text-nettplus-muted">No hay usuarios que coincidan con la búsqueda.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-left text-body">
+                <thead className="bg-nettplus-surface-container text-label font-bold uppercase text-nettplus-muted">
+                  <tr>
+                    <th className="px-3 py-3">Usuario</th>
+                    <th className="px-3 py-3">Nombres</th>
+                    <th className="px-3 py-3">Correo</th>
+                    <th className="px-3 py-3">Rol</th>
+                    <th className="px-3 py-3">Estado</th>
+                    <th className="px-3 py-3">Acciones</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                </thead>
+                <tbody>
+                  {pageUsers.map((user) => (
+                    <tr key={user.id} className="border-t border-nettplus-border bg-white first:border-t-0">
+                      <td className="px-3 py-3 text-body-sm font-semibold tracking-normal text-nettplus-deep">{user.usuario}</td>
+                      <td className="px-3 py-3 text-nettplus-ink">{user.nombres} {user.apellidos}</td>
+                      <td className="px-3 py-3 text-nettplus-muted">{user.correo}</td>
+                      <td className="px-3 py-3">
+                        <span className={`inline-flex rounded-full px-2 py-px text-label font-semibold tracking-[0.44px] ${roleChipClass(user.role)}`}>
+                          {roleLabel(user.role)}
+                        </span>
+                      </td>
+                      <td className="px-3 py-3">
+                        <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-label font-bold tracking-[0.44px] ${user.estado === 'activo' ? 'bg-nettplus-lime text-nettplus-deep' : 'bg-nettplus-surface-container text-nettplus-muted'}`}>
+                          <span className={`h-1.5 w-1.5 rounded-full ${user.estado === 'activo' ? 'bg-nettplus-deep' : 'bg-nettplus-outline'}`} />
+                          {user.estado === 'activo' ? 'Activo' : 'Inactivo'}
+                        </span>
+                      </td>
+                      <td className="px-3 py-3">
+                        <div className="flex items-center gap-1">
+                          <button
+                            onClick={() => openEditUser(user)}
+                            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-body-sm font-medium text-nettplus-primary transition hover:bg-nettplus-surface-container"
+                            aria-label={`Editar ${user.usuario}`}
+                          >
+                            <Pencil className="h-3.5 w-3.5" /> Editar
+                          </button>
+                          <button
+                            onClick={() => void toggleStatus(user)}
+                            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-body-sm font-medium transition ${user.estado === 'activo' ? 'text-nettplus-muted hover:bg-nettplus-red-container hover:text-nettplus-red' : 'text-nettplus-muted hover:bg-nettplus-surface-container hover:text-nettplus-deep'}`}
+                          >
+                            <Power className="h-3.5 w-3.5" />
+                            {user.estado === 'activo' ? 'Desactivar' : 'Activar'}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
         {!loading && filteredUsers.length > 0 ? (
-          <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3 text-sm text-slate-500">
-            <span>{filteredUsers.length} usuario(s)</span>
-            <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between px-1 pb-1 text-caption text-nettplus-muted">
+            <span><span className="font-semibold text-nettplus-ink">{filteredUsers.length}</span> usuario(s)</span>
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
-                className="rounded-md border border-slate-200 px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-8 items-center gap-1 rounded-lg bg-nettplus-surface-container px-2.5 text-body-sm font-medium text-nettplus-muted transition hover:text-nettplus-deep disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Anterior
+                <ChevronLeft className="h-3.5 w-3.5" /> Anterior
               </button>
-              <span>Página {Math.min(page, pageCount)} de {pageCount}</span>
+              <span className="inline-flex h-8 items-center rounded-lg bg-nettplus-primary px-3 text-body-sm font-semibold text-white">
+                Página {Math.min(page, pageCount)} de {pageCount}
+              </span>
               <button
                 type="button"
                 disabled={page >= pageCount}
                 onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
-                className="rounded-md border border-slate-200 px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-8 items-center gap-1 rounded-lg bg-nettplus-surface-container px-2.5 text-body-sm font-medium text-nettplus-muted transition hover:text-nettplus-deep disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Siguiente
+                Siguiente <ChevronRight className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
         ) : null}
-      </Card>
+      </div>
 
       {modalOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="presentation">
-          <section role="dialog" aria-modal="true" aria-labelledby="user-form-title" className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-xl bg-white shadow-2xl">
-            <div className="sticky top-0 flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-nettplus-ice text-nettplus-blue"><UserRound className="h-5 w-5" /></div>
-                <h3 id="user-form-title" className="text-xl font-semibold text-slate-900">{editingUser ? 'Editar usuario' : 'Nuevo usuario'}</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-nettplus-deep/60 p-4 backdrop-blur-sm" role="presentation">
+          <section role="dialog" aria-modal="true" aria-labelledby="user-form-title" className="max-h-[92vh] w-full max-w-[896px] overflow-y-auto rounded-xl bg-white shadow-modal">
+            <div className="sticky top-0 z-10 bg-nettplus-surface-container">
+              <div className="flex items-center justify-between px-8 py-5">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-nettplus-blue text-white shadow-button">
+                    <UserPlus className="h-5 w-5" />
+                  </div>
+                  <h3 id="user-form-title" className="text-h3 font-bold text-nettplus-deep">{editingUser ? 'Editar usuario' : 'Nuevo usuario'}</h3>
+                </div>
+                <button
+                  onClick={() => setModalOpen(false)}
+                  aria-label="Cerrar formulario"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-nettplus-surface-high text-nettplus-deep transition hover:bg-nettplus-border"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <button onClick={() => setModalOpen(false)} aria-label="Cerrar formulario" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X className="h-5 w-5" /></button>
+              <div className="h-1 bg-gradient-to-r from-nettplus-blue via-nettplus-lime to-nettplus-blue" />
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6 p-6">
-              <div className="grid grid-cols-2 gap-4">
-                {([
-                  ['nombres', 'Nombres', 'text'],
-                  ['apellidos', 'Apellidos', 'text'],
-                  ['correo', 'Correo', 'email'],
-                  ['usuario', 'Usuario', 'text'],
-                  ['cedula', 'Cédula (opcional)', 'text'],
-                  ['telefono', 'Teléfono (opcional)', 'tel'],
-                ] as const).map(([field, label, type]) => (
-                  <label key={field} className="space-y-1.5 text-sm font-medium text-slate-700">
-                    {label}
+            <form onSubmit={handleSubmit} className="space-y-8 p-8">
+              <div className="space-y-3">
+                <h4 className="flex items-center gap-2 border-b border-nettplus-border pb-1 text-title font-bold text-nettplus-deep">
+                  <UserRound className="h-4 w-4 text-nettplus-primary" />
+                  Datos personales
+                </h4>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-3">
+                  {([
+                    ['nombres', 'Nombres', 'text'],
+                    ['apellidos', 'Apellidos', 'text'],
+                    ['correo', 'Correo', 'email'],
+                    ['usuario', 'Usuario', 'text'],
+                    ['cedula', 'Cédula (opcional)', 'text'],
+                    ['telefono', 'Teléfono (opcional)', 'tel'],
+                  ] as const).map(([field, label, type]) => {
+                    const required = !['cedula', 'telefono'].includes(field);
+                    return (
+                      <label key={field} className="block space-y-1">
+                        <span className="field-label block">
+                          {label}{required ? <span className="text-nettplus-red"> *</span> : null}
+                        </span>
+                        <input
+                          type={type}
+                          required={required}
+                          maxLength={field === 'correo' ? 150 : 100}
+                          value={form[field]}
+                          onChange={(event) => setField(field, event.target.value)}
+                          className="field-input"
+                        />
+                      </label>
+                    );
+                  })}
+                  <label className="block space-y-1">
+                    <span className="field-label block">
+                      Contraseña {editingUser ? <span className="font-normal text-nettplus-muted">(dejar en blanco para mantenerla)</span> : <span className="text-nettplus-red">*</span>}
+                    </span>
                     <input
-                      type={type}
-                      required={!['cedula', 'telefono'].includes(field)}
-                      maxLength={field === 'correo' ? 150 : 100}
-                      value={form[field]}
-                      onChange={(event) => setField(field, event.target.value)}
-                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none focus:border-nettplus-blue focus:ring-2 focus:ring-nettplus-blue/20"
+                      type="password"
+                      required={!editingUser}
+                      minLength={8}
+                      maxLength={128}
+                      autoComplete="new-password"
+                      value={form.password}
+                      onChange={(event) => setField('password', event.target.value)}
+                      className="field-input"
                     />
                   </label>
-                ))}
-                <label className="space-y-1.5 text-sm font-medium text-slate-700">
-                  Contraseña {editingUser ? '(dejar en blanco para mantenerla)' : ''}
-                  <input
-                    type="password"
-                    required={!editingUser}
-                    minLength={8}
-                    maxLength={128}
-                    autoComplete="new-password"
-                    value={form.password}
-                    onChange={(event) => setField('password', event.target.value)}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none focus:border-nettplus-blue focus:ring-2 focus:ring-nettplus-blue/20"
-                  />
-                </label>
-                <label className="space-y-1.5 text-sm font-medium text-slate-700">
-                  Rol
-                  <select
-                    required
-                    value={form.rolId}
-                    onChange={(event) => handleRoleChange(Number(event.target.value))}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none focus:border-nettplus-blue focus:ring-2 focus:ring-nettplus-blue/20"
-                  >
-                    {roles.map((role) => <option key={role.id} value={role.id}>{roleLabel(role.nombre)}</option>)}
-                  </select>
-                </label>
-                <label className="space-y-1.5 text-sm font-medium text-slate-700">
-                  Estado
-                  <select
-                    value={form.estado}
-                    onChange={(event) => setField('estado', event.target.value as UserForm['estado'])}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none focus:border-nettplus-blue focus:ring-2 focus:ring-nettplus-blue/20"
-                  >
-                    <option value="activo">Activo</option>
-                    <option value="inactivo">Inactivo</option>
-                  </select>
-                </label>
+                  <div className="space-y-1">
+                    <span className="field-label block">Estado</span>
+                    <label className="flex h-9 cursor-pointer items-center justify-between rounded-lg bg-nettplus-surface-low px-3">
+                      <span className="flex items-center gap-2 text-body-sm font-bold text-nettplus-deep">
+                        <span className={`h-2.5 w-2.5 rounded-full ${form.estado === 'activo' ? 'bg-nettplus-lime' : 'bg-nettplus-outline'}`} />
+                        {form.estado === 'activo' ? 'Activo' : 'Inactivo'}
+                      </span>
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        className="peer sr-only"
+                        checked={form.estado === 'activo'}
+                        onChange={(event) => setField('estado', (event.target.checked ? 'activo' : 'inactivo') as UserForm['estado'])}
+                        aria-label="Estado"
+                      />
+                      <span className={`relative h-6 w-11 rounded-full transition peer-focus-visible:ring-2 peer-focus-visible:ring-nettplus-blue/40 ${form.estado === 'activo' ? 'bg-nettplus-lime' : 'bg-nettplus-border'}`}>
+                        <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-nettplus-deep transition ${form.estado === 'activo' ? 'translate-x-5' : ''}`} />
+                      </span>
+                    </label>
+                  </div>
+                </div>
               </div>
 
-              <div>
-                <h4 className="mb-3 text-sm font-semibold text-slate-800">Permisos por módulo</h4>
-                <div className="overflow-x-auto rounded-lg border border-slate-200">
-                  <table className="min-w-full text-sm">
-                    <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <fieldset className="space-y-2">
+                <legend className="field-label mb-2">Rol <span className="text-nettplus-red">*</span></legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {roles.map((role) => {
+                    const selected = form.rolId === role.id;
+                    return (
+                      <label
+                        key={role.id}
+                        className={`flex cursor-pointer items-center justify-between rounded-xl border-2 p-3 transition ${selected ? 'border-nettplus-blue bg-nettplus-surface-high shadow-card' : 'border-transparent bg-nettplus-surface-low hover:bg-nettplus-surface-container'}`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <input
+                            type="radio"
+                            name="rolId"
+                            required
+                            value={role.id}
+                            checked={selected}
+                            onChange={() => handleRoleChange(role.id)}
+                            className="sr-only"
+                          />
+                          <span className={`flex h-4 w-4 items-center justify-center rounded-full ${selected ? 'bg-nettplus-blue' : 'bg-nettplus-border'}`}>
+                            {selected ? <span className="h-1.5 w-1.5 rounded-full bg-white" /> : null}
+                          </span>
+                          <span className={`text-body-sm ${selected ? 'font-bold text-nettplus-deep' : 'font-semibold text-nettplus-ink'}`}>{roleLabel(role.nombre)}</span>
+                        </span>
+                        {selected ? <Check className="h-4 w-4 text-nettplus-blue" /> : null}
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              <div className="space-y-2">
+                <h4 className="flex items-center gap-2 text-title font-bold text-nettplus-deep">
+                  <ShieldCheck className="h-4 w-4 text-nettplus-primary" />
+                  Permisos por módulo
+                </h4>
+                <div className="overflow-hidden rounded-xl bg-white shadow-card">
+                  <table className="min-w-full">
+                    <thead className="bg-nettplus-surface-container text-label font-bold uppercase text-nettplus-muted">
                       <tr>
                         <th className="px-4 py-2.5 text-left">Módulo</th>
                         <th className="px-3 py-2.5">Ver</th>
@@ -409,16 +496,16 @@ export function UsersPage() {
                     </thead>
                     <tbody>
                       {form.permisos.map((permission) => (
-                        <tr key={permission.modulo} className="border-t border-slate-100">
-                          <td className="px-4 py-2.5 font-medium text-slate-700">{permissionLabels[permission.modulo] ?? permission.modulo}</td>
+                        <tr key={permission.modulo} className="even:bg-nettplus-surface">
+                          <td className="px-4 py-2 text-caption font-medium text-nettplus-ink">{permissionLabels[permission.modulo] ?? permission.modulo}</td>
                           {(['ver', 'crear', 'editar', 'exportar'] as const).map((action) => (
-                            <td key={action} className="px-3 py-2.5 text-center">
+                            <td key={action} className="px-3 py-2 text-center">
                               <input
                                 type="checkbox"
                                 checked={permission[action]}
                                 onChange={(event) => togglePermission(permission.modulo, action, event.target.checked)}
                                 aria-label={`${permissionLabels[permission.modulo]}: ${action}`}
-                                className="h-4 w-4 accent-nettplus-blue"
+                                className="h-4 w-4 cursor-pointer rounded accent-nettplus-blue"
                               />
                             </td>
                           ))}
@@ -429,8 +516,10 @@ export function UsersPage() {
                 </div>
               </div>
 
-              {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
-              <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
+              {error ? (
+                <p role="alert" className="rounded-lg bg-nettplus-red-container px-3 py-2 text-body text-nettplus-on-red-container">{error}</p>
+              ) : null}
+              <div className="flex justify-end gap-3 border-t border-nettplus-border pt-5">
                 <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>Cancelar</Button>
                 <Button type="submit" disabled={saving}>{saving ? 'Guardando...' : 'Guardar'}</Button>
               </div>
@@ -440,4 +529,13 @@ export function UsersPage() {
       ) : null}
     </div>
   );
+}
+
+function roleChipClass(role: AppRole) {
+  const classes: Record<AppRole, string> = {
+    asistente_rrhh: 'bg-nettplus-border text-nettplus-primary',
+    jefe_rrhh: 'bg-[#DEE0FF] text-nettplus-deep',
+    administrador: 'bg-nettplus-navy text-white',
+  };
+  return classes[role];
 }

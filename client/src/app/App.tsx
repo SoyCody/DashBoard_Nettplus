@@ -8,10 +8,14 @@ import { UsersPage } from '../features/users/UsersPage';
 
 function PlaceholderPage({ title, description }: { title: string; description: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8">
-      <p className="text-sm uppercase tracking-[0.22em] text-nettplus-blue">Módulo</p>
-      <h2 className="mt-3 text-2xl font-semibold text-slate-900">{title}</h2>
-      <p className="mt-2 max-w-2xl text-slate-600">{description}</p>
+    <div className="space-y-5">
+      <div>
+        <p className="eyebrow text-nettplus-primary">Módulo</p>
+        <h2 className="mt-1 text-h2 font-bold text-nettplus-deep">{title}</h2>
+      </div>
+      <div className="surface-card border-t-4 border-nettplus-blue p-8">
+        <p className="max-w-2xl text-body text-nettplus-muted">{description}</p>
+      </div>
     </div>
   );
 }
@@ -29,10 +33,10 @@ function RequireAuth() {
   const location = useLocation();
 
   if (loading) {
-    return <div className="p-8 text-center text-slate-600">Verificando sesión...</div>;
+    return <div className="p-8 text-center text-body text-nettplus-muted">Verificando sesión...</div>;
   }
   if (error && !user) {
-    return <div role="alert" className="m-8 rounded-lg bg-red-50 p-4 text-red-700">{error}</div>;
+    return <div role="alert" className="m-8 rounded-lg bg-nettplus-red-container p-4 text-body text-nettplus-on-red-container">{error}</div>;
   }
   return user ? <Outlet /> : <Navigate to="/login" replace state={{ from: location.pathname }} />;
 }
@@ -47,7 +51,7 @@ function RequireRole({ allowed, children }: { allowed: AppRole[]; children: Reac
 function LoginRoute() {
   const { user, loading } = useAuth();
   if (loading) {
-    return <div className="p-8 text-center text-slate-600">Verificando sesión...</div>;
+    return <div className="p-8 text-center text-body text-nettplus-muted">Verificando sesión...</div>;
   }
   return user ? <Navigate to="/dashboard" replace /> : <LoginPage />;
 }

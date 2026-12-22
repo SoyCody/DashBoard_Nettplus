@@ -15,7 +15,7 @@ export function Button({ variant = 'primary', className, children, icon, ...prop
       )}
       {...props}
     >
-      {icon ? <span className="mr-2">{icon}</span> : null}
+      {icon ? <span className="inline-flex">{icon}</span> : null}
       {children}
     </button>
   );

@@ -1,7 +1,7 @@
 import { BarChart3, CalendarDays, Clock3, UserCheck } from 'lucide-react';
 import {
-  Bar,
-  BarChart,
+  Area,
+  AreaChart,
   CartesianGrid,
   Cell,
   Pie,
@@ -10,18 +10,45 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-  Area,
-  AreaChart,
 } from 'recharts';
 import { Card } from '../../components/ui/Card';
 
-const metrics = [
-  { label: 'Puntualidad', value: '94.8%', icon: UserCheck, tone: 'bg-nettplus-lime text-nettplus-navy' },
-  { label: 'Asistencia', value: '96.2%', icon: CalendarDays, tone: 'bg-nettplus-blue text-white' },
-  { label: 'Atrasos', value: '18', icon: Clock3, tone: 'bg-amber-100 text-amber-700' },
-  { label: 'Min. atraso', value: '345', icon: BarChart3, tone: 'bg-red-100 text-red-600' },
-  { label: 'Ausencias', value: '12', icon: CalendarDays, tone: 'bg-slate-100 text-slate-700' },
+type MetricTone = 'featured' | 'primary' | 'neutral' | 'danger';
+
+const metrics: Array<{ label: string; value: string; icon: typeof UserCheck; tone: MetricTone }> = [
+  { label: 'Puntualidad', value: '94.8%', icon: UserCheck, tone: 'featured' },
+  { label: 'Asistencia', value: '96.2%', icon: CalendarDays, tone: 'primary' },
+  { label: 'Atrasos', value: '18', icon: Clock3, tone: 'neutral' },
+  { label: 'Min. atraso', value: '345', icon: BarChart3, tone: 'neutral' },
+  { label: 'Ausencias', value: '12', icon: CalendarDays, tone: 'danger' },
 ];
+
+const metricStyles: Record<MetricTone, { card: string; label: string; value: string; icon: string }> = {
+  featured: {
+    card: 'bg-nettplus-navy text-white',
+    label: 'text-nettplus-on-navy-muted',
+    value: 'text-white',
+    icon: 'bg-nettplus-deep text-nettplus-lime',
+  },
+  primary: {
+    card: 'bg-white',
+    label: 'text-nettplus-muted',
+    value: 'text-nettplus-deep',
+    icon: 'bg-nettplus-surface-high text-nettplus-primary',
+  },
+  neutral: {
+    card: 'bg-white',
+    label: 'text-nettplus-muted',
+    value: 'text-nettplus-ink',
+    icon: 'bg-nettplus-surface-container text-nettplus-primary',
+  },
+  danger: {
+    card: 'bg-white',
+    label: 'text-nettplus-muted',
+    value: 'text-nettplus-red',
+    icon: 'bg-nettplus-red-container text-nettplus-red',
+  },
+};
 
 const attendanceTrend = [
   { date: 'Lun', punctual: 90, total: 100 },
@@ -40,10 +67,12 @@ const delayByDepartment = [
   { department: 'Administración', value: 9 },
 ];
 
+const departmentBarColors = ['#0033D3', '#0A2A8F', '#1F4BFF', '#3F56B9', '#757684'];
+
 const distribution = [
-  { name: 'Puntual', value: 78, color: '#B4F000' },
-  { name: 'Atraso', value: 15, color: '#F59E0B' },
-  { name: 'Ausencia', value: 7, color: '#DC2626' },
+  { name: 'Puntual', value: 78, color: '#0033D3' },
+  { name: 'Atraso', value: 15, color: '#B9F612' },
+  { name: 'Ausencia', value: 7, color: '#0A2A8F' },
 ];
 
 const collaborators = [
@@ -53,126 +82,222 @@ const collaborators = [
   { code: 'NET-2108', name: 'Luis Andrade', department: 'Soporte', delays: 2, minutes: 29, absences: 1, punctuality: '95%', attendance: '96%' },
 ];
 
+const tooltipStyle = {
+  borderRadius: 8,
+  border: 'none',
+  boxShadow: '0 4px 16px rgba(0, 23, 99, 0.12)',
+  fontFamily: 'Hanken Grotesk, sans-serif',
+  fontSize: 12,
+  color: '#131B2E',
+};
+
+function PercentChip({ value }: { value: string }) {
+  const numeric = Number.parseFloat(value);
+  const style = numeric >= 98
+    ? 'bg-nettplus-lime font-bold text-nettplus-on-lime'
+    : numeric >= 90
+      ? 'bg-nettplus-surface-container font-semibold text-nettplus-primary'
+      : 'bg-nettplus-red-container font-semibold text-nettplus-red';
+  return <span className={`inline-flex rounded-full px-2 py-0.5 text-body ${style}`}>{value}</span>;
+}
+
+function initials(name: string) {
+  return name.split(' ').map((part) => part[0]).slice(0, 2).join('');
+}
+
+function ChartHeader({ eyebrow, title, eyebrowClass = 'text-nettplus-muted', titleClass = 'text-nettplus-ink', aside }: {
+  eyebrow: string;
+  title: string;
+  eyebrowClass?: string;
+  titleClass?: string;
+  aside?: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-3">
+      <div className="space-y-1 pt-1">
+        <p className={`eyebrow ${eyebrowClass}`}>{eyebrow}</p>
+        <h3 className={`text-title font-semibold ${titleClass}`}>{title}</h3>
+      </div>
+      {aside}
+    </div>
+  );
+}
+
 export function DashboardPage() {
+  const totalDelays = delayByDepartment.reduce((sum, item) => sum + item.value, 0);
+  const maxDelay = Math.max(...delayByDepartment.map((item) => item.value));
+  const punctualShare = distribution[0];
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-end justify-between">
         <div>
-          <p className="text-sm uppercase tracking-[0.25em] text-nettplus-blue">Dashboard</p>
-          <h2 className="mt-2 text-3xl font-semibold text-slate-900">Indicadores del periodo</h2>
+          <p className="eyebrow text-nettplus-primary">Dashboard</p>
+          <h2 className="mt-1 text-h2 font-bold text-nettplus-deep">Indicadores del periodo</h2>
         </div>
-        <div className="rounded-lg border border-nettplus-blue/20 bg-nettplus-ice px-3 py-2 text-sm font-medium text-nettplus-blue">
+        <div className="inline-flex items-center gap-2 rounded-lg bg-nettplus-primary px-3 py-1.5 text-body-sm font-semibold text-white">
+          <CalendarDays className="h-4 w-4" />
           Periodo: Julio 2026
         </div>
       </div>
 
+      {/* KPIs */}
       <div className="grid grid-cols-5 gap-4">
-        {metrics.map(({ label, value, icon: Icon, tone }) => (
-          <Card key={label} className="flex items-center justify-between p-4">
-            <div>
-              <p className="text-sm text-slate-500">{label}</p>
-              <p className="mt-2 text-2xl font-semibold text-slate-900">{value}</p>
+        {metrics.map(({ label, value, icon: Icon, tone }) => {
+          const style = metricStyles[tone];
+          return (
+            <div key={label} className={`relative overflow-hidden rounded-xl p-5 shadow-card ${style.card}`}>
+              {tone === 'featured' ? (
+                <span className="pointer-events-none absolute -bottom-8 -right-8 h-24 w-24 rounded-full bg-nettplus-lime opacity-30 blur-2xl" />
+              ) : null}
+              <div className="relative flex items-start justify-between gap-2">
+                <p className={`eyebrow pt-2 ${style.label}`}>{label}</p>
+                <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${style.icon}`}>
+                  <Icon className="h-4 w-4" />
+                </div>
+              </div>
+              <p className={`relative mt-4 text-display font-bold ${style.value}`}>{value}</p>
             </div>
-            <div className={`flex h-11 w-11 items-center justify-center rounded-lg ${tone}`}>
-              <Icon className="h-5 w-5" />
-            </div>
-          </Card>
-        ))}
+          );
+        })}
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
-        <Card className="p-4">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-base font-semibold text-slate-800">Tendencia diaria</h3>
-            <span className="text-xs font-medium uppercase tracking-[0.18em] text-slate-500">Puntualidad</span>
+      {/* Gráficos */}
+      <div className="grid grid-cols-[1fr_1.27fr_0.8fr] gap-4">
+        <Card className="flex flex-col">
+          <ChartHeader
+            eyebrow="Deptos."
+            title="Atrasos por departamento"
+            aside={
+              <span className="rounded-lg bg-nettplus-surface-container px-2.5 py-1 text-body-sm font-bold text-nettplus-primary">
+                {totalDelays} Total
+              </span>
+            }
+          />
+          <div className="mt-5 flex-1 space-y-3.5">
+            {delayByDepartment.map((item, index) => (
+              <div key={item.department} className="space-y-1">
+                <div className="flex items-center justify-between text-body-sm">
+                  <span className="font-medium text-nettplus-ink">{item.department}</span>
+                  <span className="font-semibold text-nettplus-deep">
+                    {item.value} ({Math.round((item.value / totalDelays) * 100)}%)
+                  </span>
+                </div>
+                <div className="h-3 rounded-full bg-nettplus-surface-container">
+                  <div
+                    className="h-3 rounded-full"
+                    style={{ width: `${(item.value / maxDelay) * 100}%`, backgroundColor: departmentBarColors[index % departmentBarColors.length] }}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
-          <div className="h-56">
+        </Card>
+
+        <div className="flex flex-col rounded-xl bg-nettplus-navy p-5 shadow-card">
+          <ChartHeader
+            eyebrow="Puntualidad"
+            title="Tendencia diaria"
+            eyebrowClass="text-nettplus-lime"
+            titleClass="text-white"
+          />
+          <div className="mt-4 h-56 flex-1">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={attendanceTrend}>
                 <defs>
                   <linearGradient id="colorPunctual" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="5%" stopColor="#1F4BFF" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#1F4BFF" stopOpacity={0.05} />
+                    <stop offset="5%" stopColor="#B9F612" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#B9F612" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="date" tickLine={false} axisLine={false} />
-                <YAxis tickLine={false} axisLine={false} domain={[70, 100]} />
-                <Tooltip />
-                <Area type="monotone" dataKey="punctual" stroke="#1F4BFF" fill="url(#colorPunctual)" strokeWidth={3} />
+                <CartesianGrid stroke="rgba(255,255,255,0.1)" strokeDasharray="4 4" vertical={false} />
+                <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fill: '#BAC3FF', fontSize: 11, fontWeight: 600 }} />
+                <YAxis tickLine={false} axisLine={false} domain={[70, 100]} tick={{ fill: '#BAC3FF', fontSize: 11, fontWeight: 600 }} width={32} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Area
+                  type="monotone"
+                  dataKey="punctual"
+                  stroke="#B9F612"
+                  fill="url(#colorPunctual)"
+                  strokeWidth={3}
+                  dot={{ r: 4, fill: '#0A2A8F', stroke: '#B9F612', strokeWidth: 2 }}
+                  activeDot={{ r: 5, fill: '#B9F612', stroke: '#FFFFFF', strokeWidth: 2 }}
+                />
               </AreaChart>
             </ResponsiveContainer>
           </div>
-        </Card>
+        </div>
 
-        <Card className="p-4">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-base font-semibold text-slate-800">Atrasos por departamento</h3>
-            <span className="text-xs uppercase tracking-[0.18em] text-slate-500">Deptos.</span>
-          </div>
-          <div className="h-56">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={delayByDepartment}>
-                <CartesianGrid vertical={false} stroke="#e2e8f0" />
-                <XAxis dataKey="department" tickLine={false} axisLine={false} />
-                <YAxis tickLine={false} axisLine={false} />
-                <Tooltip />
-                <Bar dataKey="value" radius={[8, 8, 0, 0]} fill="#B4F000" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-
-        <Card className="p-4">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-base font-semibold text-slate-800">Distribución</h3>
-            <span className="text-xs uppercase tracking-[0.18em] text-slate-500">Estados</span>
-          </div>
-          <div className="h-56">
+        <Card className="flex flex-col">
+          <ChartHeader eyebrow="Estados" title="Distribución" />
+          <div className="relative mt-3 h-40">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={distribution} dataKey="value" nameKey="name" innerRadius={52} outerRadius={76} paddingAngle={3}>
+                <Pie data={distribution} dataKey="value" nameKey="name" innerRadius={52} outerRadius={70} paddingAngle={3} stroke="none">
                   {distribution.map((entry) => (
                     <Cell key={entry.name} fill={entry.color} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip contentStyle={tooltipStyle} />
               </PieChart>
             </ResponsiveContainer>
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-h2 font-bold text-nettplus-deep">{punctualShare.value}%</span>
+              <span className="text-label font-medium text-nettplus-muted">{punctualShare.name}</span>
+            </div>
           </div>
+          <ul className="mt-4 space-y-2">
+            {distribution.map((entry) => (
+              <li key={entry.name} className="flex items-center justify-between text-body-sm">
+                <span className="flex items-center gap-2 font-medium text-nettplus-ink">
+                  <span className="h-3 w-3 rounded-full" style={{ backgroundColor: entry.color }} />
+                  {entry.name}
+                </span>
+                <span className="font-semibold text-nettplus-deep">{entry.value}%</span>
+              </li>
+            ))}
+          </ul>
         </Card>
       </div>
 
+      {/* Tabla de colaboradores */}
       <Card className="overflow-hidden p-0">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <h3 className="text-base font-semibold text-slate-800">Colaboradores</h3>
-          <button className="text-sm font-medium text-nettplus-blue">Ver todos</button>
+        <div className="flex items-center justify-between gap-4 p-5">
+          <h3 className="text-h3 font-bold text-nettplus-deep">Colaboradores</h3>
+          <button className="secondary-button h-9 px-3.5">Ver todos</button>
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full text-left text-sm text-slate-700">
-            <thead className="bg-slate-50 text-xs uppercase tracking-[0.12em] text-slate-500">
+          <table className="min-w-full text-left text-body text-nettplus-ink">
+            <thead className="bg-nettplus-surface-low text-body-sm font-semibold tracking-[0.65px] text-nettplus-deep">
               <tr>
-                <th className="px-5 py-3">Código</th>
-                <th className="px-5 py-3">Colaborador</th>
-                <th className="px-5 py-3">Departamento</th>
-                <th className="px-5 py-3">Atrasos</th>
-                <th className="px-5 py-3">Min. atraso</th>
-                <th className="px-5 py-3">Ausencias</th>
-                <th className="px-5 py-3">% puntualidad</th>
-                <th className="px-5 py-3">% asistencia</th>
+                <th className="px-4 py-4">Código</th>
+                <th className="px-4 py-4">Colaborador</th>
+                <th className="px-4 py-4">Departamento</th>
+                <th className="px-4 py-4">Atrasos</th>
+                <th className="px-4 py-4">Min. atraso</th>
+                <th className="px-4 py-4">Ausencias</th>
+                <th className="px-4 py-4">% puntualidad</th>
+                <th className="px-4 py-4">% asistencia</th>
               </tr>
             </thead>
             <tbody>
-              {collaborators.map((person) => (
-                <tr key={person.code} className="border-t border-slate-200 even:bg-nettplus-ice/40">
-                  <td className="px-5 py-3 font-medium text-slate-800">{person.code}</td>
-                  <td className="px-5 py-3">{person.name}</td>
-                  <td className="px-5 py-3">{person.department}</td>
-                  <td className="px-5 py-3">{person.delays}</td>
-                  <td className="px-5 py-3">{person.minutes}</td>
-                  <td className="px-5 py-3">{person.absences}</td>
-                  <td className="px-5 py-3">{person.punctuality}</td>
-                  <td className="px-5 py-3">{person.attendance}</td>
+              {collaborators.map((person, index) => (
+                <tr key={person.code} className="border-t border-nettplus-surface-container even:bg-nettplus-surface-low">
+                  <td className="px-4 py-4 font-semibold text-nettplus-deep">{person.code}</td>
+                  <td className="px-4 py-4">
+                    <div className="flex items-center gap-3">
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-body-sm font-semibold text-white ${index % 2 === 0 ? 'bg-nettplus-navy' : 'bg-nettplus-primary'}`}>
+                        {initials(person.name)}
+                      </span>
+                      <span className="font-semibold">{person.name}</span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-4">{person.department}</td>
+                  <td className={`px-4 py-4 ${person.delays >= 3 ? 'font-semibold text-nettplus-red' : ''}`}>{person.delays}</td>
+                  <td className={`px-4 py-4 ${person.delays >= 3 ? 'font-semibold text-nettplus-red' : ''}`}>{person.minutes} min</td>
+                  <td className="px-4 py-4">{person.absences}</td>
+                  <td className="px-4 py-4"><PercentChip value={person.punctuality} /></td>
+                  <td className="px-4 py-4"><PercentChip value={person.attendance} /></td>
                 </tr>
               ))}
             </tbody>
